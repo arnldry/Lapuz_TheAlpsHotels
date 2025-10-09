@@ -113,14 +113,16 @@ fun Homepage(modifier: Modifier = Modifier) {
             )
         }
         //Search box
+
         OutlinedTextField(
-            value = searchQuery,
-            onValueChange = {},
+            value = searchQuery ,
+            onValueChange = { searchQuery = it },
             modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             placeholder = {Text("Search")},
-            singleLine = true
-        )
+            singleLine = true)
+
+
         //Hotel List
         LazyColumn(
             modifier = Modifier.fillMaxSize()
@@ -147,7 +149,7 @@ fun HotelCard( hotel: Hotel){
             //Hotel Image
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
-                    .data("file:///android_assets/${hotel.hotel_cover_image}")
+                    .data("file:///android_asset/${hotel.hotel_cover_image}")
                     .crossfade(true)
                     .build(),
                 contentDescription = hotel.hotel_name,
@@ -178,7 +180,8 @@ fun HotelCard( hotel: Hotel){
                         )
                         //Starts
                         //TODO: REPLACE NUMBER WITH ACTUAL RATING
-                        repeat(4){
+
+                        repeat(hotel.hotel_rating.toInt()){
                             Icon(
                                 imageVector = Icons.Filled.Star,
                                 contentDescription = "Star",
