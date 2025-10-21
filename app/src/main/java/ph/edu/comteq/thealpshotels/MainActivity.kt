@@ -1,13 +1,16 @@
 package ph.edu.comteq.thealpshotels
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,10 +23,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +48,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.createGraph
+import androidx.navigation.navArgument
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import coil.request.ImageResult
@@ -64,16 +78,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Homepage(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var hotels by remember { mutableStateOf(emptyList<Hotel>()) }
     var searchQuery by remember { mutableStateOf("") }
 
-    val fiteredHotels = hotels.filter {
-        it.hotel_name.contains(searchQuery, ignoreCase = true ) }
+    val filteredHotels = hotels.filter {
+        it.hotel_name.contains(searchQuery, ignoreCase = true)
+    }
 
-    LaunchedEffect(Unit){
+    LaunchedEffect(Unit) {
         val json = context.assets.open("hotels.json")
             .bufferedReader()
             .use { it.readText() }
@@ -81,68 +97,108 @@ fun Homepage(modifier: Modifier = Modifier) {
         val hotelArray = gson.fromJson(json, Array<Hotel>::class.java)
         hotels = hotelArray.toList()
     }
-    //Main Container
-    Column(
-        modifier = Modifier
-    ){
-        //Header
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ){
 
-            // Left Side: Title and logo
-            Text(
-                "The Alp's Hotel",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
+//
+//    LaunchedEffect(Unit){
+//        val json = context.assets.open("hotels_details.1000.json")
+//            .bufferedReader()
+//            .use { it.readText() }
+//        val gson = Gson()
+//        val hotelArray = gson.fromJson(json, Array<Hotel>::class.java)
+//        hotels = hotelArray.toList()
+//    }
+
+//
+//
+//    LaunchedEffect(Unit){
+//        val json = context.assets.open("hotels_details.1008.json")
+//            .bufferedReader()
+//            .use { it.readText() }
+//        val gson = Gson()
+//        val hotelArray = gson.fromJson(json, Array<Hotel>::class.java)
+//        hotels = hotelArray.toList()
+//    }
+
+
+
+
+
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "The Alp's Hotel",
+                            fontSize = 36.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.width(14.dp)) // Adds space
+                        Image(
+                            painter = painterResource(id = R.drawable.france_national_flag),
+                            contentDescription = "Logo",
+                            modifier = Modifier.width(28.dp)
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = {
+                        val intent = Intent(context, AccountActivity::class.java)
+                        context.startActivity(intent)
+                    }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Person,
+                            contentDescription = "User Icon"
+                        )
+                    }
+                }
             )
-            Image(
-                painter = painterResource(id = R.drawable.france_national_flag),
-                contentDescription = "Logo",
-                modifier = Modifier.width(18.dp)
-            )
-
-            // Right Side: User icon
-            Icon(
-                imageVector = Icons.Outlined.Person,
-                contentDescription = "User Icon",
-                modifier = Modifier.width(40.dp)
-
-            )
-        }
-        //Search box
-
-        OutlinedTextField(
-            value = searchQuery ,
-            onValueChange = { searchQuery = it },
-            modifier = Modifier.fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            placeholder = {Text("Search")},
-            singleLine = true)
-
-
-        //Hotel List
-        LazyColumn(
-            modifier = Modifier.fillMaxSize()
+        },
+        modifier = modifier
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
         ) {
-            items(fiteredHotels) { hotel ->
-                HotelCard(hotel)
+
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                placeholder = { Text("Search") },
+                singleLine = true
+            )
+
+            // Hotel List
+            LazyColumn(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(filteredHotels) { hotel ->
+                    HotelCard(hotel)
+                }
             }
         }
     }
 }
 
-
 @Composable
 fun HotelCard( hotel: Hotel){
     Card(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clickable{
+
+
+            }
     ){
         Row(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ){
@@ -154,13 +210,16 @@ fun HotelCard( hotel: Hotel){
                     .build(),
                 contentDescription = hotel.hotel_name,
                 placeholder = painterResource(id = R.drawable.ic_launcher_background),
-                modifier = Modifier.size(120.dp)
+                modifier = Modifier
+                    .size(120.dp)
                     .clip(RoundedCornerShape(8.dp)),
                 contentScale = ContentScale.Crop
             )
             //Hotel Info
                 Column(
-                    modifier = Modifier.weight(1f).padding(horizontal = 14.dp)
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 14.dp)
 
                 ){
                     Text(
@@ -202,6 +261,68 @@ fun HotelCard( hotel: Hotel){
         }
     }
 }
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HotelDetails(hotel: Hotel, navController: NavController){
+    val navController = rememberNavController()
+    val navGraph = navController.createGraph(startDestination = ""){
+        composable("hoteldetails/{}",
+            arguments = listOf(navArgument(""){
+                type = NavType.IntType
+            })
+        )
+        {backStackEntry ->
+
+        }
+
+    }
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "The Alp's Hotel",
+                            fontSize = 36.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.width(14.dp)) // Adds space
+                        Image(
+                            painter = painterResource(id = R.drawable.france_national_flag),
+                            contentDescription = "Logo",
+                            modifier = Modifier.width(28.dp)
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = {
+
+                    }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Person,
+                            contentDescription = "User Icon"
+                        )
+                    }
+                }
+            )
+        },
+        content = { innerPadding ->
+            NavHost(
+                navController = navController,
+                graph = navGraph,
+                modifier = Modifier.padding(innerPadding)
+            )
+        }
+    )
+
+}
+
 
 @Preview(showBackground = true)
 @Composable
