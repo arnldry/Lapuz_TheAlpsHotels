@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -58,7 +59,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.navigation.NavType
+import androidx.navigation.NavType.Companion.StringType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -66,7 +67,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.createGraph
 import androidx.navigation.navArgument
 import ph.edu.comteq.thealpshotels.ui.theme.TheAlpsHotelsTheme
-// It's better to have the data class at the top level or in its own file
+// It'''s better to have the data class at the top level or in its own file
 data class Student(
     val id: Int,
     val name: String,
@@ -93,13 +94,14 @@ class AccountActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserProfileScreen(onBackClicked: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(text = "The Alp's Hotels")
+                        Text(text = "The Alp'''s Hotels")
                         Image(
                             painter = painterResource(id = R.drawable.france_national_flag),
                             contentDescription = "Logo",
@@ -176,6 +178,15 @@ fun UserProfileScreen(onBackClicked: () -> Unit, modifier: Modifier = Modifier) 
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(onClick = {
+                val intent = Intent(context, MyBookingsActivity::class.java)
+                context.startActivity(intent)
+            }) {
+                Text("My Bookings")
+            }
         }
     }
 }

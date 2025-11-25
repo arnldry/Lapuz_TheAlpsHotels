@@ -187,13 +187,15 @@ fun Homepage(modifier: Modifier = Modifier) {
 
 @Composable
 fun HotelCard( hotel: Hotel){
+    val context = LocalContext.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clickable{
-
-
+                val intent = Intent(context, HotelDetailActivity::class.java)
+                intent.putExtra("hotel", Gson().toJson(hotel))
+                context.startActivity(intent)
             }
     ){
         Row(
